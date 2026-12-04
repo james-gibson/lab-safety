@@ -6,6 +6,19 @@ Lab-safety is the newest member of a cluster of tools that share a common lab �
 
 ---
 
+## What this repository is
+
+**This repository is the printed record.** It holds the sheets and the findings an
+ordinary print job can carry: the declaration, the exercises, and the checks.
+
+A codebase — a generator, a composition, a running service — is **referenced by pinned
+artifact and never vendored here**. `dd` decides where the code belongs, `janitor`
+checks the placement, and `bob` keeps the sheet that declares it. Vendoring a project
+into the record adds weight and no evidence; a record that cannot be printed is a
+deployment with extra prose.
+
+---
+
 ## Trust after connection
 
 **A caller can connect to an MCP service; whether it is trusted after connecting is
@@ -293,6 +306,46 @@ that is lying has to fail.
 
 ---
 
+### fire-marshall — The Counter Display
+`github.com/james-gibson/fire-marshall`
+
+The reference side of adhd's views. Where adhd shows what is *happening*, fire-marshall shows the **capacity** those lights are measured against: every protection the code declares — bind addresses, entitlement gates, rung tiers, discovery sources, egress paths, federation secrets, rotation verbs — with the expected value, the code that decides it, and whether the expectation is **enforced**, **declared**, a **gap**, or **unknown**.
+
+A venue's fire marshal board does not report the show. It counts occupancy against capacity, names the exits, and shows the alarm. fire-marshall is that board for the lab: a read-only React/Vite display (shadcn/ui + PlopUI) that counts protections per tool and renders one ticket per protection, sourced from the code index (Synapse) and the vault's declarations (Qdrant). It owns no policy and writes nothing. The plan, the catalogue and the isotope scenarios that scope the display live in [`fire-marshall/`](../fire-marshall).
+
+Status: **built** (phase 5). The board is a static model of 55 rows, with the
+Synapse/Qdrant retrieval checked in, an additive observation overlay on `/delta`,
+and one owner for `127.0.0.1:19120`: `cmd/fire-marshall-serve`. Its own surface is
+three rows — `firemarshall.readonly`, `firemarshall.unknown`, `firemarshall.public`
+— and the live overlay confirms the bind is loopback and the board is not a
+cluster member. The accounting is in
+[`fire-marshall/docs/PROTECTIONS.md`](../fire-marshall/docs/PROTECTIONS.md) and
+the gate is [`docs/NULL-HYPOTHESIS.md`](../fire-marshall/docs/NULL-HYPOTHESIS.md);
+the universe is declared as `personal:fire_marshall:2026` in the vault.
+
+The board is read-only by construction and by ownership: the server serves static
+files, refuses a non-loopback bind without `--force`, and has no write route. It
+does not replace adhd — adhd reports liveness, fire-marshall reports expectation.
+
+---
+
+### le.critic — The Critic
+`github.com/james-gibson/le.critic`
+
+A site that runs the local-time FM carrier model at build time and publishes the
+verdicts as reproducible feedback: four failure modes and four verification
+criteria, each `pass` / `drift` / `violation`, with the model as the only source
+of the numbers. Every mode is now scored twice — undefended, and with the
+research's control applied — and the one mode with no control (FM3) stays a
+violation instead of being explained away. The publish cycle is itself a
+rotation: an append-only ledger, and a gate that refuses a gap or an unclosed
+cycle.
+
+The argument, the controls and the residual are in
+[`lab/CRITIC.md`](lab/CRITIC.md); the live form is the site.
+
+---
+
 ## How the Tools Connect
 
 ```
@@ -333,6 +386,21 @@ lab-safety (planned)
   +-- queries :19100/cluster and /isotope/list
   +-- gates experiments on minimum trust rung threshold
   +-- teardown: confirms clean exit of all managed processes
+
+fire-marshall
+  +-- reads catalogue/protections.yaml: what to look for, not what it is
+  +-- Synapse: the enforcement point in code (the deciding symbol)
+  +-- Qdrant: the declaration (SDS / lore) and the open issue
+  +-- counts enforced / declared / gap / unknown per tool
+  +-- renders expectation beside configured; never writes
+  +-- /delta: the optional observation overlay, kept out of the alarm
+  +-- cmd/fire-marshall-serve: loopback owner of 127.0.0.1:19120
+
+le.critic
+  +-- runs the FM carrier model at build time, seed 42
+  +-- scores eight modes undefended and controlled, from the series
+  +-- publishes drift, threshold and bleed charts with a snapshot stamp
+  +-- the publish cycle is a rotation: append-only ledger, gap refused
 ```
 
 ---
@@ -348,6 +416,8 @@ lab-safety (planned)
 | `isotope/` | `github.com/james-gibson/isotope` | Shared protocol library |
 | `pickled-onions/` | — | Gherkin world-builder (seeds) |
 | `lab-safety/` | `github.com/james-gibson/lab-safety` | Safety checks (this repo) |
+| `fire-marshall/` | `github.com/james-gibson/fire-marshall` | Counter display of protection configurations |
+| `le.critic/` | `github.com/james-gibson/le.critic` | Critic site: the FM carrier model as reproducible verdicts |
 
 ---
 
