@@ -42,11 +42,18 @@ Full page with references:
 | `CHALLENGE.md` | design | re-attestation: why a fresh run, not a stable token, is what re-admits — isotope, challenge, receipt, and the order they force |
 | `MATH.md` | findings | the grounded figures, and which of the others are not grounded |
 | `PLANE.md` | findings | the measure as a plane in local-time: delivered vs promised vs linear time |
+| `SYNAPSE.md` | findings | the code index as a declared state — what `fully indexed` does and does not cover, and what a query costs |
+| `CRITIC.md` | findings | the critic's model as a receipt — undefended vs controlled verdicts, the controls, and the residual that stays a violation |
 | `THREADS.md` | findings | the whole arc — every thread, its state, its issue |
 | `adr/` | decisions | the choices the exercises rest on, one file per decision (canon facts in `isotope/docs/adr/`) |
 | `FLOW.md` | exercise | tuner ⇄ smoke-alarm ⇄ adhd, end to end — reproduced by `workspaces/spike.sh`, phase 2b |
 | `TRIPWIRE.md` + `tripwire.sh` | exercise | trusted caller vs probing caller; the honeypot, at a configurable 42i sensitivity (`TRIPWIRE_SENSITIVITY`) |
 | `RECONCILE.md` + `accounts.sh` | exercise | the verification chain and who enacts a disagreement |
+| `PLAIN.md` | reusable | the same design said without the vocabulary, for a reader who suspects the words are doing the work — names the two objections (why not bare MCP, why duplicate calls) and answers them |
+| `TOPOLOGY.md` | reusable | describing a system as nodes that report `do / know / see`, plus the typed `Application / Zone / Service / Binding` model |
+| `ADDRESSING.md` | reusable | bind vs destination vs identity; the reserved-TLD table; why an address is a claim |
+| `SCENARIOS.md` | reusable | a natural-language world model as a test harness: typed verbs, planes, and the two-truths-and-a-lie method |
+| `HISTORY.md` | findings | the register of eighteen historical design sources — what each held, where it went, and the eight that could not be read (originals in `kb/personal/sources/`) |
 | `survey/README.md` | dataset | the **model survey** — what agents want from an integration endpoint. `survey/profiles/*.json` are the observations; `models.csv`, the summary table and `survey.feature` are checked projections of them |
 | `survey/tool/README.md` | dataset | the **tool survey** — what tools need from the lab before it may trust them. `survey/tool/profiles/*.json` are the observations; `tools.csv`, the summary table and `tools.feature` are checked projections of them |
 
@@ -68,6 +75,26 @@ A **mechanism doc** may be as long as the argument requires, because it is read 
 *argue with*, not to join. `JOIN.md` is the join artifact; `SPLASH.md`, `SLA.md`,
 `MATH.md` and `PLANE.md` are mechanisms. When something here grows, it grows into a
 mechanism doc — never into the join artifact.
+
+## The upstream family
+
+`PLAIN.md`, `SYNAPSE.md`, `TOPOLOGY.md`, `ADDRESSING.md` and `SCENARIOS.md` are
+design documents recovered from earlier conversations. They are upstream, not
+authoritative: where a claim in them is a measurement, it says so; where it is a
+scenario, it says that too.
+
+The identifier and temporal rules are **not** restated here. They are owned by
+[`james-gibson/local-time`](https://github.com/james-gibson/local-time) — universes,
+epochs, zero-reference addressing — and a copy in this repository would be a second
+canon.
+
+The layer that used to sit in this section is local-time's own: the emoji-prefixed
+source string **is** a universe id, and `SourceString`, `KsuidString` and `TraceId`
+are still declared in its `universe-ids.ts`. What is not current is presenting that
+layer as the whole. The module that implemented it (`sparklefart-ids`) is absent, the
+ids in use are domain-prefixed (`disney:mary_poppins:1964`), and time is epochs rather
+than a five-second bucket. Restating one layer as the rule is what obscures the rule,
+so it stays out of the printed record until it is reconciled.
 
 ## Summary
 

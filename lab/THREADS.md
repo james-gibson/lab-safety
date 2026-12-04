@@ -19,6 +19,8 @@ implemented).
 | tuner spinner | implemented | `kb/scripts/tuner/spin.sh` | — |
 | smoke-alarm spinner (`--tuner`, `--secure`, `--guard-lab`) | implemented | `kb/scripts/smoke-alarm/spin.sh` | — |
 | adhd spinner (`adopt`, `register`) | implemented | `kb/scripts/adhd/spin.sh` | — |
+| `le.critic` scores every mode undefended and controlled | implemented | `le.critic/scripts/critic-model.mjs`, `le.critic/scripts/test/model.test.mjs` | — |
+| fire-marshall board — 55 rows, loopback `/delta`, no write route | implemented (phase 5) | `fire-marshall/docs/PROTECTIONS.md` | — |
 
 ## Discovery and publication
 
@@ -59,6 +61,13 @@ implemented).
 | `SPLASH.md` | the model, with references |
 | `TRUST-FLOWS.md` | the flows as diagrams |
 | `CHALLENGE.md` | the re-attestation primitive: isotope, challenge, receipt, and why the order is forced |
+| `SYNAPSE.md` | the code index as a declared state: readiness vs reachability, what it ignores, and its measured cost profile |
+| `PLAIN.md` | the design without the vocabulary, and the two objections it has to survive |
+| `TOPOLOGY.md` | `do / know / see` reporting, and the typed system-description model |
+| `ADDRESSING.md` | bind vs destination vs identity; reserved TLDs; three local failures |
+| `SCENARIOS.md` | the `innkeeper` world model as a test harness |
+| `HISTORY.md` | the register of eighteen historical sources and their disposition |
+| `CRITIC.md` | the critic's model as a receipt: undefended vs controlled verdicts, the controls, and the residual |
 | `README.md` | index and summary |
 
 ## Uncommitted changes
