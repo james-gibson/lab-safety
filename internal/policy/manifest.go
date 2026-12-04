@@ -20,6 +20,10 @@ const ManifestVersion = "0.1.0"
 const (
 	Enforced = "enforced"
 	Declared = "declared"
+	// NotAnswered is a first-class answer. A field left out reads as if it
+	// promises an answer; a null with no status is the ambiguity this value
+	// exists to remove.
+	NotAnswered = "not-answered"
 )
 
 // Manifest is the well-known document lab-safety publishes for a lab.
@@ -51,8 +55,31 @@ type Body struct {
 
 	Surfaces []Surface `json:"surfaces"`
 
+	// Answers are the four questions a caller must be able to settle before it
+	// can decide anything: what the protocol is, what it must present, whether
+	// the service is up, and where a question goes. Each carries its own status,
+	// so an unanswered question is a finding rather than an omission.
+	Answers Answers `json:"answers"`
+
 	Timing *Timing `json:"timing,omitempty"`
 	Grants *Grants `json:"grants,omitempty"`
+}
+
+// Answer is one self-description field. Status is enforced, declared or
+// not-answered; Value is present only when the status claims one.
+type Answer struct {
+	Status   string   `json:"status"`
+	Value    any      `json:"value,omitempty"`
+	Note     string   `json:"note,omitempty"`
+	Evidence []string `json:"evidence,omitempty"`
+}
+
+// Answers is the document answering for itself.
+type Answers struct {
+	Protocol     Answer `json:"protocol"`
+	Requirements Answer `json:"requirements"`
+	Uptime       Answer `json:"uptime"`
+	Questions    Answer `json:"questions"`
 }
 
 // Skill is one priced skill in the manifest.
@@ -162,8 +189,77 @@ func Build(sheets []Sheet, p *Policy) Manifest {
 	if enforced {
 		m.Body.Status = Enforced
 	}
+	m.Body.Answers = answersFrom(sheets, m.Body.Skills, m.Body.Status)
 	sort.Slice(m.Body.Skills, func(i, j int) bool { return m.Body.Skills[i].Scope < m.Body.Skills[j].Scope })
 	return m
+}
+
+// ProtocolEntry and Requirement are the shapes of the two answers that have
+// something to say today. The other two are not-answered, and say why.
+type ProtocolEntry struct {
+	Surface   string `json:"surface"`
+	Protocol  string `json:"protocol,omitempty"`
+	Transport string `json:"transport,omitempty"`
+}
+
+type Requirement struct {
+	Scope   string `json:"scope"`
+	Tool    string `json:"tool"`
+	MinRung int    `json:"min_rung"`
+	Price   Price  `json:"price"`
+	Gate    string `json:"gate"`
+}
+
+// answersFrom answers the four questions from the sheets and the policy, and
+// says "not-answered" where nothing does. The notes are the answer's own
+// evidence: the uptime and questions rows are empty because the lab declares
+// neither, not because the code has not got round to it.
+func answersFrom(sheets []Sheet, skills []Skill, status string) Answers {
+	protocols := make([]ProtocolEntry, 0, len(sheets))
+	evidence := make([]string, 0, len(sheets))
+	for _, s := range sheets {
+		protocols = append(protocols, ProtocolEntry{
+			Surface:   s.ID,
+			Protocol:  s.Protocol,
+			Transport: s.Transport,
+		})
+		evidence = append(evidence, s.File)
+	}
+	requirements := make([]Requirement, 0, len(skills))
+	for _, sk := range skills {
+		requirements = append(requirements, Requirement{
+			Scope:   sk.Scope,
+			Tool:    sk.Tool,
+			MinRung: sk.MinRung,
+			Price:   sk.Price,
+			Gate:    sk.Gate.Enforcement,
+		})
+	}
+	return Answers{
+		Protocol: Answer{
+			Status:   Declared,
+			Value:    protocols,
+			Evidence: evidence,
+			Note: "the sheets declare each surface's wire; nothing checks that the border, the " +
+				"registry and the agent tell a caller the same version",
+		},
+		Requirements: Answer{
+			Status: status,
+			Value:  requirements,
+			Note: "a rung and a price are declarations until a surface reads the token; " +
+				"`lab-safety check --gate` is the probe that turns one into a result",
+		},
+		Uptime: Answer{
+			Status: NotAnswered,
+			Note: "no target, window or measurement is declared. The alarm reports liveness, " +
+				"and liveness is not uptime",
+		},
+		Questions: Answer{
+			Status: NotAnswered,
+			Note: "no support channel is declared, so an agent that cannot proceed has nowhere " +
+				"to ask and can only fail",
+		},
+	}
 }
 
 // gateNote states what backs the gate, in the manifest's own vocabulary: an

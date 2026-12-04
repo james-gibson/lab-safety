@@ -549,6 +549,109 @@
         ]
       }
     ],
+    "answers": {
+      "protocol": {
+        "status": "declared",
+        "value": [
+          {
+            "surface": "adhd",
+            "protocol": "`2024-11-05`",
+            "transport": "`POST /mcp` = JSON-RPC 2.0; `GET /mcp` = SSE"
+          },
+          {
+            "surface": "ocd-smoke-alarm",
+            "protocol": "`2024-11-05`",
+            "transport": "`HTTP` + `SSE` (`Hosted.Transports`)"
+          },
+          {
+            "surface": "pennies",
+            "protocol": "`2025-06-18`",
+            "transport": "`POST /mcp` = JSON-RPC 2.0"
+          },
+          {
+            "surface": "workspace-<session>",
+            "protocol": "`2024-11-05`",
+            "transport": "HTTP; JSON-RPC 2.0 per POST. `GET` returns `{ok, session, protocolVersion}`, not MCP"
+          }
+        ],
+        "note": "the sheets declare each surface's wire; nothing checks that the border, the registry and the agent tell a caller the same version",
+        "evidence": [
+          "adhd.md",
+          "ocd-smoke-alarm.md",
+          "pennies.md",
+          "workspace.md"
+        ]
+      },
+      "requirements": {
+        "status": "declared",
+        "value": [
+          {
+            "scope": "isotope:th_sig",
+            "tool": "adhd.rung.respond",
+            "min_rung": 0,
+            "price": {
+              "amount": 0.01,
+              "currency": "USD",
+              "unit": "token"
+            },
+            "gate": "declared"
+          },
+          {
+            "scope": "anchor:l_anc",
+            "tool": "adhd.path.negotiate",
+            "min_rung": 4,
+            "price": {
+              "amount": 0.01,
+              "currency": "USD",
+              "unit": "token"
+            },
+            "gate": "declared"
+          },
+          {
+            "scope": "path:p_rot",
+            "tool": "adhd.path.verify",
+            "min_rung": 4,
+            "price": {
+              "amount": 0.01,
+              "currency": "USD",
+              "unit": "token"
+            },
+            "gate": "declared"
+          },
+          {
+            "scope": "project:call",
+            "tool": "adhd.project.<name>.call",
+            "min_rung": 4,
+            "price": {
+              "amount": 0.01,
+              "currency": "USD",
+              "unit": "token"
+            },
+            "gate": "declared"
+          },
+          {
+            "scope": "barista:path",
+            "tool": "barista.path",
+            "min_rung": 3,
+            "price": {
+              "amount": 0.01,
+              "currency": "USD",
+              "unit": "token"
+            },
+            "gate": "enforced"
+          }
+        ],
+        "note": "a rung and a price are declarations until a surface reads the token; `lab-safety check --gate` is the probe that turns one into a result"
+      },
+      "uptime": {
+        "status": "not-answered",
+        "note": "no target, window or measurement is declared. The alarm reports liveness, and liveness is not uptime"
+      },
+      "questions": {
+        "status": "not-answered",
+        "note": "no support channel is declared, so an agent that cannot proceed has nowhere to ask and can only fail"
+      }
+    },
     "timing": {
       "standardized_latency_ms": 250,
       "jitter_ms": 50

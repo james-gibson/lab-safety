@@ -254,8 +254,106 @@ func Check(opts Options) ([]Finding, error) {
 		}
 	}
 
+	// The document answering for itself. A value with no status, a claimed
+	// answer with no value, or a reserved host in a claimed answer is the same
+	// defect the sheets exist to catch, one layer out: a declaration read as a
+	// guarantee.
+	manifest := Build(opts.Sheets, opts.Policy)
+	findings = append(findings, CheckAnswers(manifest.Body.Answers)...)
+
 	sortFindings(findings)
 	return findings, nil
+}
+
+// CheckAnswers validates the four self-description answers. A missing or
+// unknown status is an error, because a value without one reads as a promise; a
+// claimed answer with no value is the same defect from the other side. An
+// explicit not-answered is a note: the gap is honest and it is reported.
+func CheckAnswers(a Answers) []Finding {
+	var findings []Finding
+	answers := []struct {
+		name   string
+		answer Answer
+	}{
+		{"protocol", a.Protocol},
+		{"requirements", a.Requirements},
+		{"uptime", a.Uptime},
+		{"questions", a.Questions},
+	}
+	for _, candidate := range answers {
+		switch candidate.answer.Status {
+		case Enforced, Declared:
+			if candidate.answer.Value == nil {
+				findings = append(findings, Finding{
+					Severity: "error",
+					Code:     "ANSWER-NULL",
+					Subject:  candidate.name,
+					Detail: "claims " + candidate.answer.Status + " but carries no value: a null " +
+						"without a status is the gap this field exists to expose",
+				})
+				continue
+			}
+			if host := placeholderIn(candidate.answer.Value); host != "" {
+				findings = append(findings, Finding{
+					Severity: "error",
+					Code:     "ANSWER-PLACEHOLDER",
+					Subject:  candidate.name,
+					Detail: fmt.Sprintf("claims %s but names the reserved host %q: a placeholder is "+
+						"not an answer", candidate.answer.Status, host),
+				})
+			}
+		case NotAnswered:
+			detail := candidate.answer.Note
+			if detail == "" {
+				detail = "the document says it has no answer, and gives no reason"
+			}
+			findings = append(findings, Finding{
+				Severity: "note",
+				Code:     "ANSWER-NOT-ANSWERED",
+				Subject:  candidate.name,
+				Detail:   detail,
+			})
+		case "":
+			findings = append(findings, Finding{
+				Severity: "error",
+				Code:     "ANSWER-STATUS-MISSING",
+				Subject:  candidate.name,
+				Detail:   "the answer carries no status, so a reader cannot tell a promise from a gap",
+			})
+		default:
+			findings = append(findings, Finding{
+				Severity: "error",
+				Code:     "ANSWER-STATUS-UNKNOWN",
+				Subject:  candidate.name,
+				Detail: fmt.Sprintf("status %q is not one of %s, %s or %s",
+					candidate.answer.Status, Enforced, Declared, NotAnswered),
+			})
+		}
+	}
+	return findings
+}
+
+// placeholderIn marshals an answer's value and looks for a URL host that cannot
+// serve anything. It is blind to the field's meaning: the only question is
+// whether the document is quoting a reserved name as evidence.
+func placeholderIn(value any) string {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return ""
+	}
+	for _, match := range regexp.MustCompile(`[a-zA-Z][a-zA-Z0-9+.-]*://([^/"\s]+)`).FindAllStringSubmatch(string(raw), -1) {
+		host := match[1]
+		if at := strings.LastIndex(host, "@"); at >= 0 {
+			host = host[at+1:]
+		}
+		if colon := strings.Index(host, ":"); colon >= 0 {
+			host = host[:colon]
+		}
+		if isPlaceholderHost(host) {
+			return host
+		}
+	}
+	return ""
 }
 
 // compareTools reports the two directions of a false declaration: tools the

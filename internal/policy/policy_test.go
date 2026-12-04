@@ -586,3 +586,74 @@ func keys(m map[string]Sheet) []string {
 	}
 	return out
 }
+
+// The document answers four questions, and says when it cannot. Uptime and
+// support are not-answered today: the honest state is a finding, not a silence.
+func TestAnswersCarryAStatus(t *testing.T) {
+	sheets, err := LoadSheets(filepath.Join("..", "..", "sheets"))
+	if err != nil {
+		t.Fatalf("load sheets: %v", err)
+	}
+	pol, err := LoadPolicy(filepath.Join("..", "..", "policy", "skills.yaml"))
+	if err != nil {
+		t.Fatalf("load policy: %v", err)
+	}
+	answers := Build(sheets, pol).Body.Answers
+
+	if answers.Protocol.Status != Declared || answers.Protocol.Value == nil {
+		t.Errorf("protocol = %q/%v, want declared with a value", answers.Protocol.Status, answers.Protocol.Value)
+	}
+	if answers.Requirements.Status != Declared || answers.Requirements.Value == nil {
+		t.Errorf("requirements = %q/%v, want declared with a value", answers.Requirements.Status, answers.Requirements.Value)
+	}
+	for name, answer := range map[string]Answer{"uptime": answers.Uptime, "questions": answers.Questions} {
+		if answer.Status != NotAnswered {
+			t.Errorf("%s status = %q, want %q", name, answer.Status, NotAnswered)
+		}
+		if answer.Value != nil {
+			t.Errorf("%s carries a value while %q: %v", name, NotAnswered, answer.Value)
+		}
+		if answer.Note == "" {
+			t.Errorf("%s is not-answered with no reason", name)
+		}
+	}
+}
+
+// A value with no status is the defect; so is a claimed answer with no value,
+// and so is a reserved host quoted as evidence.
+func TestCheckAnswersRejectsTheThreeWaysToLie(t *testing.T) {
+	findings := CheckAnswers(Answers{
+		Protocol:     Answer{Status: Declared, Value: []ProtocolEntry{{Surface: "fixture", Protocol: "mcp"}}},
+		Requirements: Answer{Value: map[string]string{"rung": "4"}},                                           // no status
+		Uptime:       Answer{Status: Declared},                                                                // claimed, no value
+		Questions:    Answer{Status: Declared, Value: map[string]string{"url": "https://issuer.example/ask"}}, // placeholder
+	})
+	byCode := map[string]Finding{}
+	for _, f := range findings {
+		byCode[f.Code] = f
+	}
+	for _, code := range []string{"ANSWER-STATUS-MISSING", "ANSWER-NULL", "ANSWER-PLACEHOLDER"} {
+		if f, ok := byCode[code]; !ok || f.Severity != "error" {
+			t.Errorf("%s = %+v, want an error finding", code, f)
+		}
+	}
+}
+
+// An explicit not-answered is a note, not an error: the gap is honest and it is
+// reported so a reviewer can act on it.
+func TestCheckAnswersReportsNotAnsweredAsANote(t *testing.T) {
+	findings := CheckAnswers(Answers{
+		Protocol:     Answer{Status: Declared, Value: []string{"mcp"}},
+		Requirements: Answer{Status: Declared, Value: []string{"token"}},
+		Uptime:       Answer{Status: NotAnswered, Note: "no target or measurement is declared"},
+		Questions:    Answer{Status: NotAnswered, Note: "no support channel is declared"},
+	})
+	if len(findings) != 2 {
+		t.Fatalf("findings = %d, want 2", len(findings))
+	}
+	for _, f := range findings {
+		if f.Code != "ANSWER-NOT-ANSWERED" || f.Severity != "note" {
+			t.Errorf("finding = %+v, want ANSWER-NOT-ANSWERED as a note", f)
+		}
+	}
+}
