@@ -6,7 +6,7 @@
 > Executable scenarios: [features/lezz-mcp-wrapper.feature](features/lezz-mcp-wrapper.feature) ·
 > Sheet rev 1 · surface as served by `internal/mcpwrapper/mcpwrapper.go`
 
-Isotope: `iso-lezz-mcp-wrapper-v1:08a7bb6abee2ca2f`
+Isotope: `web+isotope:iso-lezz-mcp-wrapper-v1:08a7bb6abee2ca2f`
 
 ## §1 Identification
 
