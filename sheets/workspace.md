@@ -13,6 +13,8 @@ written through MCP, where **every operation is a file operation** and nothing
 else. It is the surface a monitor probes from another process, and the one whose
 `-42i → -42` movement the register measures.
 
+Isotope: `web+isotope:iso-workspace-mcp-surface-v1:f2c59272a8802466` — derived from the linked feature; changing a step changes the token.
+
 ## §1 Identification
 
 | field | value |
