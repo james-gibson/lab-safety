@@ -19,6 +19,24 @@ deployment with extra prose.
 
 ---
 
+## Safety declarations
+
+This repository owns the two surfaces it serves and declares each as a sheet:
+
+- **workspace** — [`sheets/workspace.md`](sheets/workspace.md), executable
+  [`sheets/features/workspace-mcp-surface.feature`](sheets/features/workspace-mcp-surface.feature),
+  isotope `iso-workspace-mcp-surface-v1:f2c59272a8802466`.
+- **pennies** — [`sheets/pennies.md`](sheets/pennies.md); declared, with the
+  harness check as its test rather than a canonical feature.
+
+Sheets held for other owners: [`sheets/adhd.md`](sheets/adhd.md),
+[`sheets/ocd-smoke-alarm.md`](sheets/ocd-smoke-alarm.md), and
+[`sheets/lezz-mcp-wrapper.md`](sheets/lezz-mcp-wrapper.md) — the read-only PR
+cache, isotope `iso-lezz-mcp-wrapper-v1:08a7bb6abee2ca2f`.
+
+A repository that serves an MCP surface references its sheet; it does not restate
+the tools or the rungs here.
+
 ## Trust after connection
 
 **A caller can connect to an MCP service; whether it is trusted after connecting is

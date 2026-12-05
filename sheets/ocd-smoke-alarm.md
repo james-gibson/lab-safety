@@ -6,6 +6,8 @@
 > Executable scenarios: [features/ocd-smoke-alarm-mcp-surface.feature](features/ocd-smoke-alarm-mcp-surface.feature) ·
 > Sheet rev 1 · surface as served by `internal/hosted/server.go`
 
+Isotope: `iso-ocd-smoke-alarm-mcp-surface-v1:e2ce1b4b77f6d38b` — derived from the linked feature; changing a step changes the token.
+
 ## §1 Identification
 
 | field | value |

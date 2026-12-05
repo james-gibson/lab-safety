@@ -6,6 +6,8 @@
 > Executable scenarios: [features/adhd-mcp-surface.feature](features/adhd-mcp-surface.feature) ·
 > Sheet rev 1 · surface as served by `internal/mcpserver/server.go`
 
+Isotope: `iso-adhd-mcp-surface-v1:8c737d8ceaf0c34f` — derived from the linked feature; changing a step changes the token.
+
 ## §1 Identification
 
 | field | value |

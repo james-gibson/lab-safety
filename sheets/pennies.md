@@ -7,6 +7,8 @@
 > Executable scenario: this sheet is the declaration the harness is checked
 > against. `lab-safety check --probe=<addr> --surface=pennies --gate` is the test.
 
+Isotope: none yet — this sheet is the declaration, and `lab-safety check --surface=pennies --gate` is its test; there is no canonical feature to address.
+
 ## §1 Identification
 
 | field | value |
