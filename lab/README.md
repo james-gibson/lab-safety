@@ -48,6 +48,7 @@ Full page with references:
 | `adr/` | decisions | the choices the exercises rest on, one file per decision (canon facts in `isotope/docs/adr/`) |
 | `FLOW.md` | exercise | tuner ⇄ smoke-alarm ⇄ adhd, end to end — reproduced by `workspaces/spike.sh`, phase 2b |
 | `TRIPWIRE.md` + `tripwire.sh` | exercise | trusted caller vs probing caller; the honeypot, at a configurable 42i sensitivity (`TRIPWIRE_SENSITIVITY`) |
+| `PROXY.md` | findings | the 2026-04-23 MCP proxy-chain run — the two live instance isotopes, the `1118 → 1111 → 50970` chain, and the harness/transcript in the repository root |
 | `RECONCILE.md` + `accounts.sh` | exercise | the verification chain and who enacts a disagreement |
 | `PLAIN.md` | reusable | the same design said without the vocabulary, for a reader who suspects the words are doing the work — names the two objections (why not bare MCP, why duplicate calls) and answers them |
 | `TOPOLOGY.md` | reusable | describing a system as nodes that report `do / know / see`, plus the typed `Application / Zone / Service / Binding` model |
