@@ -37,6 +37,26 @@ timing:
   standardized_latency_ms: 250
   jitter_ms: 50
 
+# Resolution authority: what le.ss may ask, and what a seed/claim must hold.
+# The first isotope is read-only — observe, plan, and receipt. Resolve and
+# lifecycle actions are added only when their guard is deployed; declaring them
+# before the guard exists would publish a permission nothing enforces.
+resolution:
+  enabled: true
+  actions:
+    resolve.observe:
+      class: read
+      min_rung: 0
+      capabilities: [resolve.observe]
+    resolve.plan:
+      class: read
+      min_rung: 0
+      capabilities: [resolve.plan]
+    resolve.receipt:
+      class: read
+      min_rung: 0
+      capabilities: [resolve.receipt]
+
 skills:
   # A thinking-signature receipt: the caller must produce it, so the token buys
   # the right to be asked for one.

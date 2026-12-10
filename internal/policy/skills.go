@@ -71,9 +71,10 @@ type Policy struct {
 	TokenEndpoint         string `yaml:"token_endpoint"`
 	RegistrationEndpoint  string `yaml:"registration_endpoint"`
 
-	Grants Grants      `yaml:"grants"`
-	Timing *Timing     `yaml:"timing,omitempty"`
-	Skills []SkillDecl `yaml:"skills"`
+	Grants     Grants      `yaml:"grants"`
+	Timing     *Timing     `yaml:"timing,omitempty"`
+	Resolution *Resolution `yaml:"resolution,omitempty"`
+	Skills     []SkillDecl `yaml:"skills"`
 }
 
 // LoadPolicy reads the policy YAML. Every field is optional: a repo with no
@@ -98,6 +99,9 @@ func LoadPolicy(path string) (*Policy, error) {
 
 func (p *Policy) validate() error {
 	if err := p.validateEndpoints(); err != nil {
+		return err
+	}
+	if err := p.Resolution.validate(); err != nil {
 		return err
 	}
 

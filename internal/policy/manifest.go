@@ -63,6 +63,10 @@ type Body struct {
 
 	Timing *Timing `json:"timing,omitempty"`
 	Grants *Grants `json:"grants,omitempty"`
+	// Resolution declares the le.ss resolution authority: actions, classes,
+	// capability atoms, and minimum rungs. The guard reads this block; a
+	// surface that serves it gets its own safety data sheet.
+	Resolution *Resolution `json:"resolution,omitempty"`
 }
 
 // Answer is one self-description field. Status is enforced, declared or
@@ -144,6 +148,9 @@ func Build(sheets []Sheet, p *Policy) Manifest {
 	}
 	if p.Grants != (Grants{}) {
 		m.Body.Grants = &p.Grants
+	}
+	if p.Resolution != nil {
+		m.Body.Resolution = p.Resolution
 	}
 
 	for _, s := range sheets {
