@@ -9,6 +9,11 @@
     "note": "Derived from the safety data sheets. A field marked \"declared\" is written down but not applied by any surface; a price buys a credential, not a request.",
     "generated_from": [
       "adhd.md",
+      "le-ss-monitor.md",
+      "le-ss-spend.md",
+      "le-ss-taskd.md",
+      "le-ss-resolve.md",
+      "lezz-mcp-wrapper.md",
       "ocd-smoke-alarm.md",
       "pennies.md",
       "workspace.md"
@@ -299,6 +304,276 @@
         ]
       },
       {
+        "id": "le-ss-monitor",
+        "sheet": "le-ss-monitor.md",
+        "owner": "`github.com/james-gibson/le.ss`",
+        "endpoint": "`http://127.0.0.1:4173/le.ss/` (`-addr`, loopback only; `-root`, repository root)",
+        "transport": "HTTP/1.1; generated files, plain readiness text, or JSON; no MCP, session, upload, websocket, or streaming write",
+        "classes": [
+          "R"
+        ],
+        "tools": [
+          {
+            "name": "GET /le.ss/",
+            "classes": [
+              "R"
+            ]
+          },
+          {
+            "name": "GET /healthz",
+            "classes": [
+              "R"
+            ]
+          },
+          {
+            "name": "GET /readyz",
+            "classes": [
+              "R"
+            ]
+          },
+          {
+            "name": "GET /status",
+            "classes": [
+              "R"
+            ]
+          },
+          {
+            "name": "GET /alarms",
+            "classes": [
+              "R"
+            ]
+          }
+        ],
+        "rung_enforced": false
+      },
+      {
+        "id": "le-ss-spend",
+        "sheet": "le-ss-spend.md",
+        "owner": "`github.com/james-gibson/le.ss`",
+        "endpoint": "**none inbound**; egress `POST https://opencode.ai/inference/go/systemone/v1/systemone`",
+        "classes": [
+          "E",
+          "R",
+          "W",
+          "X"
+        ],
+        "tools": [
+          {
+            "name": "POST /inference/go/systemone/v1/systemone",
+            "classes": [
+              "E"
+            ]
+          },
+          {
+            "name": "GET /inference/go/v1/usage",
+            "classes": [
+              "E",
+              "R"
+            ]
+          },
+          {
+            "name": "keychain read for the plan token",
+            "classes": [
+              "R",
+              "X"
+            ]
+          },
+          {
+            "name": "write `forecast.json` / `alarms.json",
+            "classes": [
+              "W"
+            ]
+          }
+        ],
+        "rung_status": "not enforced (no rung claimed). this is a scheduled local spend with no caller; the operator's schedule and keychain are the controls, not a 42i rung",
+        "rung_enforced": false
+      },
+      {
+        "id": "le-ss-taskd",
+        "sheet": "le-ss-taskd.md",
+        "owner": "`github.com/james-gibson/le.ss`",
+        "endpoint": "**none inbound**; the runner binds no port and accepts no caller",
+        "classes": [
+          "E",
+          "R",
+          "W",
+          "X"
+        ],
+        "tools": [
+          {
+            "name": "opencode stats --json --cost --models --days <n>",
+            "classes": [
+              "R",
+              "X"
+            ]
+          },
+          {
+            "name": "GET /inference/go/v1/usage",
+            "classes": [
+              "E",
+              "R"
+            ]
+          },
+          {
+            "name": "keychain read for the plan token",
+            "classes": [
+              "R",
+              "X"
+            ]
+          },
+          {
+            "name": "POST /inference/go/systemone/v1/systemone",
+            "classes": [
+              "E"
+            ]
+          },
+          {
+            "name": "write `forecast.json",
+            "classes": [
+              "W"
+            ]
+          },
+          {
+            "name": "write `choice.json",
+            "classes": [
+              "W"
+            ]
+          },
+          {
+            "name": "update `alarms.json",
+            "classes": [
+              "W"
+            ]
+          }
+        ],
+        "rung_status": "not enforced (no rung claimed). the surface is a scheduled local command with no caller; the operator's schedule and keychain are the controls, not a 42i rung",
+        "rung_enforced": false
+      },
+      {
+        "id": "le.ss-resolve",
+        "sheet": "le-ss-resolve.md",
+        "owner": "`github.com/james-gibson/le.ss`",
+        "endpoint": "stdio JSON-RPC by default; `-addr` selects a loopback HTTP listener, e.g. `http://127.0.0.1:<port>/mcp`",
+        "transport": "MCP JSON-RPC 2.0 over newline-delimited stdio, or `POST /mcp`; `GET /mcp` is `405 Allow: POST`",
+        "protocol": "`2024-11-05`",
+        "classes": [
+          "R"
+        ],
+        "tools": [
+          {
+            "name": "resolve.observe",
+            "classes": [
+              "R"
+            ]
+          },
+          {
+            "name": "resolve.plan",
+            "classes": [
+              "R"
+            ]
+          },
+          {
+            "name": "resolve.receipt",
+            "classes": [
+              "R"
+            ]
+          }
+        ],
+        "min_rung_by_class": {
+          "R": 0
+        },
+        "rung_status": "enforced — a read below the minimum continues only with a warning, and any non-read action is denied; this surface serves no non-read tool, and the published manifest carries no resolve or lifecycle action",
+        "rung_enforced": true,
+        "controls": [
+          {
+            "name": "manifest required before serving",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "seed/claim required before serving",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "signed isotope required per call",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "slow verification required unless an unexpired optimization grant exists",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "one guard for every transport",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "loopback-only HTTP bind",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "read-only tool set; no fix or lifecycle tool",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "no auto-fix; an alarm and explicit request or named grant are required for non-read",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "child claim may narrow, never widen",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "composition hash binds claim and isotope",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "1 MiB message cap and bounded read",
+            "status": "enforced",
+            "enforced": true
+          },
+          {
+            "name": "cryptographic isotope signature",
+            "status": "declared — the current `-sds` verifier compares a declared json record (id, capabilities, rung, signature string); it is not a public-key signature check",
+            "enforced": false
+          }
+        ]
+      },
+      {
+        "id": "lezz-mcp-pr",
+        "sheet": "lezz-mcp-wrapper.md",
+        "owner": "`github.com/james-gibson/lezz.go`",
+        "endpoint": "`http://127.0.0.1:<port>/mcp` (`lezz mcp --listen`, default `127.0.0.1:0`)",
+        "transport": "`POST /mcp` = JSON-RPC 2.0; `GET /mcp` → `405`; a notification → `202`",
+        "protocol": "`2025-06-18`",
+        "classes": [
+          "R"
+        ],
+        "tools": [
+          {
+            "name": "pr.get",
+            "classes": [
+              "R"
+            ]
+          },
+          {
+            "name": "pr.status",
+            "classes": [
+              "R"
+            ]
+          }
+        ],
+        "rung_enforced": false
+      },
+      {
         "id": "ocd-smoke-alarm",
         "sheet": "ocd-smoke-alarm.md",
         "owner": "`github.com/james-gibson/smoke-alarm`",
@@ -559,6 +834,26 @@
             "transport": "`POST /mcp` = JSON-RPC 2.0; `GET /mcp` = SSE"
           },
           {
+            "surface": "le-ss-monitor",
+            "transport": "HTTP/1.1; generated files, plain readiness text, or JSON; no MCP, session, upload, websocket, or streaming write"
+          },
+          {
+            "surface": "le-ss-spend"
+          },
+          {
+            "surface": "le-ss-taskd"
+          },
+          {
+            "surface": "le.ss-resolve",
+            "protocol": "`2024-11-05`",
+            "transport": "MCP JSON-RPC 2.0 over newline-delimited stdio, or `POST /mcp`; `GET /mcp` is `405 Allow: POST`"
+          },
+          {
+            "surface": "lezz-mcp-pr",
+            "protocol": "`2025-06-18`",
+            "transport": "`POST /mcp` = JSON-RPC 2.0; `GET /mcp` → `405`; a notification → `202`"
+          },
+          {
             "surface": "ocd-smoke-alarm",
             "protocol": "`2024-11-05`",
             "transport": "`HTTP` + `SSE` (`Hosted.Transports`)"
@@ -577,6 +872,11 @@
         "note": "the sheets declare each surface's wire; nothing checks that the border, the registry and the agent tell a caller the same version",
         "evidence": [
           "adhd.md",
+          "le-ss-monitor.md",
+          "le-ss-spend.md",
+          "le-ss-taskd.md",
+          "le-ss-resolve.md",
+          "lezz-mcp-wrapper.md",
           "ocd-smoke-alarm.md",
           "pennies.md",
           "workspace.md"
@@ -664,6 +964,32 @@
       "grant_tool": "pennies.grant",
       "token_arg": "penny",
       "token_field": "penny"
+    },
+    "resolution": {
+      "enabled": true,
+      "actions": {
+        "resolve.observe": {
+          "class": "read",
+          "min_rung": 0,
+          "capabilities": [
+            "resolve.observe"
+          ]
+        },
+        "resolve.plan": {
+          "class": "read",
+          "min_rung": 0,
+          "capabilities": [
+            "resolve.plan"
+          ]
+        },
+        "resolve.receipt": {
+          "class": "read",
+          "min_rung": 0,
+          "capabilities": [
+            "resolve.receipt"
+          ]
+        }
+      }
     }
   }
 }

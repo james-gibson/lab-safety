@@ -286,6 +286,90 @@ func TestBuildEmptyPolicyIsDeclared(t *testing.T) {
 	}
 }
 
+func TestBuildManifestCarriesResolution(t *testing.T) {
+	sheet, err := ParseSheet(fixtureSheet)
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	sheet.ID = "fixture"
+	pol := &Policy{
+		Resolution: &Resolution{
+			Enabled: true,
+			Actions: map[string]ResolutionAction{
+				"resolve.observe": {
+					Class:        ResolutionRead,
+					MinRung:      0,
+					Capabilities: []string{"resolve.observe"},
+				},
+			},
+		},
+	}
+
+	m := Build([]Sheet{sheet}, pol)
+	if m.Body.Resolution == nil || !m.Body.Resolution.Enabled {
+		t.Fatalf("resolution block = %+v, want enabled", m.Body.Resolution)
+	}
+	a, ok := m.Body.Resolution.Actions["resolve.observe"]
+	if !ok {
+		t.Fatal("resolve.observe was not published")
+	}
+	if a.Class != ResolutionRead || a.MinRung != 0 {
+		t.Fatalf("resolve.observe = %+v, want read at rung 0", a)
+	}
+	if m.Body.Status != Declared {
+		t.Errorf("status = %q, want declared while the guard is not a served surface", m.Body.Status)
+	}
+}
+
+func TestResolutionValidation(t *testing.T) {
+	tests := []struct {
+		name    string
+		r       *Resolution
+		wantErr string
+	}{
+		{"nil", nil, ""},
+		{"disabled empty", &Resolution{}, ""},
+		{"disabled with actions", &Resolution{
+			Actions: map[string]ResolutionAction{
+				"x": {Class: ResolutionRead, Capabilities: []string{"x"}},
+			},
+		}, "disabled"},
+		{"enabled empty", &Resolution{Enabled: true}, "no actions"},
+		{"bad class", &Resolution{
+			Enabled: true,
+			Actions: map[string]ResolutionAction{
+				"x": {Class: "admin", Capabilities: []string{"x"}},
+			},
+		}, "class"},
+		{"negative rung", &Resolution{
+			Enabled: true,
+			Actions: map[string]ResolutionAction{
+				"x": {Class: ResolutionRead, MinRung: -1, Capabilities: []string{"x"}},
+			},
+		}, "negative"},
+		{"no capabilities", &Resolution{
+			Enabled: true,
+			Actions: map[string]ResolutionAction{
+				"x": {Class: ResolutionRead},
+			},
+		}, "capability"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.r.validate()
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatalf("validate: %v", err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("err = %v, want containing %q", err, tt.wantErr)
+			}
+		})
+	}
+}
+
 // The endpoints are URLs, so the loader must not accept something that only
 // looks like one: a value with no scheme and no host is a typo the manifest
 // would otherwise publish as a declaration.
