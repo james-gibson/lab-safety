@@ -252,11 +252,47 @@ and so a surface can be checked against its own sheet instead of being trusted t
 ```
 lab-safety manifest [--out=<path>]      # emit x_lab_safety_manifest
 lab-safety check [--json]               # contradictions and declared-not-enforced
+lab-safety check --tickets=<path>       # list isotopes named in cached tickets
+lab-safety check --tickets-qdrant=<url> # read the repo:issues cache
 lab-safety check --probe=<url> --surface=<id>
                                         # compare a live tools/list with its sheet
 lab-safety check --probe=<url> --surface=<id> --gate
                                         # drive the token gate of enforced skills
 ```
+
+### Ticket isotopes
+
+A planning agent should see an isotope a ticket already names before it creates
+another. `check` reads a **cache**, not GitHub:
+
+```sh
+# a local export: Qdrant scroll, github-activity.json, a ticket array, or JSONL
+lab-safety check --tickets ~/.local/share/kb-lab/issues.jsonl
+
+# the live repo:issues cache; the key comes from the environment
+QDRANT_API_KEY=... lab-safety check \
+  --tickets-qdrant "$QDRANT_URL" --tickets-collection kb-cocoindex
+```
+
+The human output groups by isotope and names each ticket:
+
+```
+isotopes in cached tickets: 1 isotope(s), 1 ticket reference(s)
+  6fBcXp8gZNhhBwwbQMP0t9F5MuxpzGWMX_l2k5TJd24
+    james-gibson/isotope#46  [open] Proposal: the desk-claim isotope — a lease on a connection point  https://github.com/james-gibson/isotope/issues/46
+```
+
+The `--json` output carries the same rows as `ISOTOPE-IN-TICKET` findings. Three
+forms are read: an explicit `web+isotope:<id>` URL, an atom token such as
+`iso-run-verify-v1:d75a681f31e049bb`, and a bare 43-character id only when the
+word "isotope" is nearby. A bare token with no such context is ignored; the
+alphabet is broad enough to match an unrelated hash.
+
+The Qdrant index stores an issue in chunks. The reader unions a ticket's chunks
+before scanning, so an isotope in a later chunk is not lost. The Qdrant path is
+opt-in and read-only; the API key is read from `QDRANT_API_KEY` (or the variable
+named by `--tickets-api-key-env`) and is never placed in a flag value, URL, or
+error. A non-HTTPS Qdrant URL is refused unless it is loopback.
 
 Two halves, deliberately kept apart:
 

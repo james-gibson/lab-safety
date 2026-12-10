@@ -38,6 +38,10 @@ type Options struct {
 	GateProbe bool
 	// Client is used for the probe; nil means a 5s-timeout default.
 	Client *http.Client
+	// Tickets is an optional cached GitHub issue corpus. Isotopes named in a
+	// ticket are listed so a planning agent can see what already exists before
+	// it creates another.
+	Tickets []Ticket
 }
 
 // Check validates the declaration. It returns findings rather than an error:
@@ -260,6 +264,28 @@ func Check(opts Options) ([]Finding, error) {
 	// guarantee.
 	manifest := Build(opts.Sheets, opts.Policy)
 	findings = append(findings, CheckAnswers(manifest.Body.Answers)...)
+
+	// The cached tickets are evidence about what already exists. A ticket that
+	// names an isotope is listed once per isotope/ticket pair; the planning
+	// agent can then narrow before creating a duplicate.
+	for _, ti := range IsotopesInTickets(opts.Tickets) {
+		detail := fmt.Sprintf("%s#%d", ti.Repo, ti.Number)
+		if ti.State != "" {
+			detail += " [" + ti.State + "]"
+		}
+		if ti.Title != "" {
+			detail += " " + ti.Title
+		}
+		if ti.URL != "" {
+			detail += " — " + ti.URL
+		}
+		findings = append(findings, Finding{
+			Severity: "note",
+			Code:     "ISOTOPE-IN-TICKET",
+			Subject:  ti.Isotope,
+			Detail:   detail,
+		})
+	}
 
 	sortFindings(findings)
 	return findings, nil
