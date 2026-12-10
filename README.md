@@ -346,6 +346,28 @@ The analogy is structural, not an identity: a proposal configuration is not the
 schema, and a sheet is not the procedure. See [proposal
 configuration](https://www.apollographql.com/docs/graphos/platform/schema-management/proposals/configure).
 
+**Dynamic skills are the runtime collection.** A dynamic skill — a nested
+isotope, or the `pennies` harness — is the runtime analogue of an operation
+collection: a named, owned, shared-or-personal set of reusable capabilities,
+parameterized by slots rather than variables.
+
+| Operation collection | dynamic skill / nested isotope |
+| --- | --- |
+| saved, reusable operations | nested isotopes / `pennies` capabilities |
+| personal vs shared | private skillz vs the public cut; a shared variant |
+| name, description, owner | skill manifest, `le.stalk` collection, SDS owner |
+| variables | slots |
+| add/reorder operations | compose/order isotopes |
+| clone/duplicate | fork or wrapper; the copy is not the original |
+| share link | `web+isotope:` URL / QR with bound slots |
+| public collection | public isotope page / public skill |
+| sandbox collection | local/offline skill |
+| onboarding | skill description, isotope page, SDS |
+
+The collection is saved operations; the skill is the installed capability; the
+isotope id addresses the procedure. The analogy is structural, not an identity:
+a collection is not a skill, and a saved operation is not an isotope.
+
 Two halves, deliberately kept apart:
 
 | half | source | what it says |

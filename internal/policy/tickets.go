@@ -411,6 +411,12 @@ func MergeTickets(lists ...[]Ticket) []Ticket {
 // governs the change, the isotope id addresses the procedure.
 // https://www.apollographql.com/docs/graphos/platform/schema-management/proposals/configure
 //
+// Dynamic skills (nested isotopes, pennies) are the runtime analogue of an
+// operation collection: a named, owned, parameterized set of reusable
+// capabilities. The collection is saved operations; the skill is the installed
+// capability; the isotope id addresses the procedure.
+// https://www.apollographql.com/docs/graphos/platform/explorer/operation-collections
+//
 // IsotopesInTickets extracts every isotope an issue names, one row per
 // isotope/ticket pair. The result is sorted for a stable check output.
 func IsotopesInTickets(tickets []Ticket) []TicketIsotope {
