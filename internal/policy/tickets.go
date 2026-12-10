@@ -386,6 +386,15 @@ func MergeTickets(lists ...[]Ticket) []Ticket {
 // query when the hash is unknown: that is the cheap comment now and the
 // expensive hole later. An agent that cannot resolve the id must stop.
 //
+// Provenance: the "Differences from automatic persisted queries" section of
+// Apollo's persisted-queries page matches the operator's deployment experience
+// with GraphQL in a former role about five years ago. No authorship or
+// precedence is claimed; Apollo's docs are the source. The lab's claim is
+// narrower: the isotope model is build-time and allowlisted, so it should not
+// repeat those mistakes. APQ registers at runtime and is not a safelist; it must
+// be off before safelisting. An isotope store is a manifest, not a cache; an
+// unknown id is a refusal, never a prompt to accept the full query.
+//
 // IsotopesInTickets extracts every isotope an issue names, one row per
 // isotope/ticket pair. The result is sorted for a stable check output.
 func IsotopesInTickets(tickets []Ticket) []TicketIsotope {

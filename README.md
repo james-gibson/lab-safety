@@ -303,6 +303,19 @@ unknown" fallback for an agent-facing store: that fallback is the cheap comment
 now and the expensive hole later. See Apollo Kotlin's
 [persisted queries](https://www.apollographql.com/docs/kotlin/advanced/persisted-queries).
 
+**Provenance.** The “Differences from automatic persisted queries” section of
+Apollo's page matches the operator's deployment experience with GraphQL in a
+former role about five years ago. No authorship or precedence is claimed;
+Apollo's docs are the source. The lab's claim is narrower: the isotope model is
+build-time and allowlisted, so it should not repeat those mistakes.
+
+| APQ gotcha | isotope design |
+| --- | --- |
+| operations register at runtime; the cache accepts what it receives | the isotope store is a build-time manifest; no runtime registration |
+| APQ is not a safelist | an unknown isotope is refused; the store is the allowlist |
+| APQ must be off before safelisting | there is no APQ fallback; an unknown id is not an invitation to send the query |
+| the cache is populated by the first client to send an operation | the manifest is generated from the isotope store, not observed traffic |
+
 Two halves, deliberately kept apart:
 
 | half | source | what it says |
