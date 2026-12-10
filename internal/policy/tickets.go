@@ -405,6 +405,12 @@ func MergeTickets(lists ...[]Ticket) []Ticket {
 // (persisted-query id) with the query plan (routing).
 // https://www.apollographql.com/docs/graphos/platform/graph-management/manage-subgraphs
 //
+// The SDS sheet is the isotope's organization-management record: owner, review,
+// approvals, the canonical feature, and the check that publishes it. It maps to
+// a GraphOS proposal configuration, not to the procedure itself: the sheet
+// governs the change, the isotope id addresses the procedure.
+// https://www.apollographql.com/docs/graphos/platform/schema-management/proposals/configure
+//
 // IsotopesInTickets extracts every isotope an issue names, one row per
 // isotope/ticket pair. The result is sorted for a stable check output.
 func IsotopesInTickets(tickets []Ticket) []TicketIsotope {

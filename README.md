@@ -325,6 +325,27 @@ store's schema, and can drift when those change. The address is stable; the plan
 is versioned. The analogy is structural, not an identity — keep the two apart.
 See [manage subgraphs](https://www.apollographql.com/docs/graphos/platform/graph-management/manage-subgraphs).
 
+**The sheet is the management record.** An SDS sheet is not the isotope's
+procedure; it is the organization's record for it — the same shape as a GraphOS
+schema proposal configuration:
+
+| GraphOS proposal configuration | SDS sheet / isotope |
+| --- | --- |
+| permissions: who may create or edit | `owner repo`, the sheet's ownership, lab-safety's policy roles |
+| default reviewers | lab-safety review plus the canonical Gherkin validation |
+| required approvals | §15's validation/enforcement; a tier above 0 needs an enrolled isotope (a witness) |
+| reapprovals after revisions | a changed step changes the isotope id; the manifest and check must be regenerated |
+| description template | the 16-section SDS and the canonical `.feature` |
+| schema checks → Proposals task | `lab-safety check` and `validate_spec.py`; an unapproved change is a finding |
+| notifications | the alarm, fire-marshall and announce paths |
+| proposal status (draft → open → approved → implemented) | sheet draft → review → validated manifest → published |
+
+The sheet governs who may change the isotope and how it is published; the
+isotope id is the address, and the store/manifest is the published artifact.
+The analogy is structural, not an identity: a proposal configuration is not the
+schema, and a sheet is not the procedure. See [proposal
+configuration](https://www.apollographql.com/docs/graphos/platform/schema-management/proposals/configure).
+
 Two halves, deliberately kept apart:
 
 | half | source | what it says |
