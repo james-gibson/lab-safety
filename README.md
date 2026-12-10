@@ -391,6 +391,27 @@ and purpose; adding a member does not mutate the others. The isotope still has
 an SDS and a check — it skips the variant-growth planning, not the governance.
 See [variants](https://www.apollographql.com/docs/graphos/platform/graph-management/variants).
 
+**The chain reaches product planning and accounting.** The same structure runs
+end to end: the collection/sheet decides what exists, the persisted query decides
+what is allowed, the address/plan decides how it resolves, and the traffic meter
+records what it cost.
+
+| layer | GraphQL | isotope / lab |
+| --- | --- | --- |
+| product/feature planning | which operations, variants and clients exist; who approves | `le.stalk` collection owner/purpose; SDS sheet; `policy/skills.yaml` |
+| allowlist | persisted query / operation collection | isotope store/manifest; the collection |
+| address | query plan / graph ref | isotope id + seed |
+| runtime | router traffic | task runner / MCP surface |
+| cost | per-operation/variant/client metrics | `usage.opencode.allowance`, `/v1/usage` meters |
+| accounting | variant metrics / usage | `forecast.json`, `usage.limit` alarm, `le-ss-spend` |
+
+The price is not one number: `pennies` prices a credential, not a request; the
+OpenCode plan meters the allowance, and the decision request is charged to the
+same allowance it is forecasting. The accounting distinguishes the credential,
+the traffic, and the per-decision record. The analogy is structural, not an
+identity: the point is that a planning decision has a measured cost, not that
+GraphQL and isotopes are the same object.
+
 Two halves, deliberately kept apart:
 
 | half | source | what it says |

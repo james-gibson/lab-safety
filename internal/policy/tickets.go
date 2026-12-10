@@ -424,6 +424,14 @@ func MergeTickets(lists ...[]Ticket) []Ticket {
 // one atom per distinct behaviour, no synonyms.
 // https://www.apollographql.com/docs/graphos/platform/graph-management/variants
 //
+// The chain reaches product/feature planning and traffic cost: the collection
+// and sheet decide what exists, the persisted query decides what is allowed, the
+// address/plan decides how it resolves, and the allowance records what it cost.
+// The accounting distinguishes the credential (pennies: per credential), the
+// traffic (the plan meters), and the per-decision record (forecast.json,
+// usage.limit). A planning decision has a measured cost; it is not a post-hoc
+// guess.
+//
 // IsotopesInTickets extracts every isotope an issue names, one row per
 // isotope/ticket pair. The result is sorted for a stable check output.
 func IsotopesInTickets(tickets []Ticket) []TicketIsotope {
