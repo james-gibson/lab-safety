@@ -316,6 +316,15 @@ build-time and allowlisted, so it should not repeat those mistakes.
 | APQ must be off before safelisting | there is no APQ fallback; an unknown id is not an invitation to send the query |
 | the cache is populated by the first client to send an operation | the manifest is generated from the isotope store, not observed traffic |
 
+**Address, not plan.** A query plan is an address over subgraphs and entity
+keys; it is not the query document. It changes when the supergraph changes
+(subgraph composition, entity keys, routing URL, router version). The persisted
+query id is the document hash, not the plan. An isotope id is an address of a
+procedure; its plan is a projection over the isotope store, the seed and the
+store's schema, and can drift when those change. The address is stable; the plan
+is versioned. The analogy is structural, not an identity — keep the two apart.
+See [manage subgraphs](https://www.apollographql.com/docs/graphos/platform/graph-management/manage-subgraphs).
+
 Two halves, deliberately kept apart:
 
 | half | source | what it says |

@@ -395,6 +395,16 @@ func MergeTickets(lists ...[]Ticket) []Ticket {
 // be off before safelisting. An isotope store is a manifest, not a cache; an
 // unknown id is a refusal, never a prompt to accept the full query.
 //
+// An isotope is an address in the way a query plan is an address. The id names
+// a procedure; the plan that resolves it is a projection over the isotope store,
+// the seed, and the store's schema, not the id itself. A federated query plan
+// changes when the supergraph changes (subgraph composition, entity keys,
+// routing URL, router version); an isotope plan changes when its store, seed, or
+// schema changes. The address is stable; the plan is versioned. The analogy is
+// structural, not an identity: do not conflate the document hash
+// (persisted-query id) with the query plan (routing).
+// https://www.apollographql.com/docs/graphos/platform/graph-management/manage-subgraphs
+//
 // IsotopesInTickets extracts every isotope an issue names, one row per
 // isotope/ticket pair. The result is sorted for a stable check output.
 func IsotopesInTickets(tickets []Ticket) []TicketIsotope {
