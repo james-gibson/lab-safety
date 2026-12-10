@@ -412,6 +412,12 @@ the traffic, and the per-decision record. The analogy is structural, not an
 identity: the point is that a planning decision has a measured cost, not that
 GraphQL and isotopes are the same object.
 
+A penny is the price of **one self-audited task**, not a request meter. Rate
+limits fall out of the penny supply: an issuer that mints N pennies in a window
+can authorize at most N tasks in that window, so there is no separate rate-limit
+counter to drift from the ledger. The supply is the rate limit; the ledger is
+the record.
+
 Two halves, deliberately kept apart:
 
 | half | source | what it says |

@@ -430,7 +430,8 @@ func MergeTickets(lists ...[]Ticket) []Ticket {
 // The accounting distinguishes the credential (pennies: per credential), the
 // traffic (the plan meters), and the per-decision record (forecast.json,
 // usage.limit). A planning decision has a measured cost; it is not a post-hoc
-// guess.
+// guess. A penny is the price of one self-audited task, not a request meter; the
+// penny supply is the rate limit, so the limit cannot drift from the ledger.
 //
 // IsotopesInTickets extracts every isotope an issue names, one row per
 // isotope/ticket pair. The result is sorted for a stable check output.
