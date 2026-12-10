@@ -367,6 +367,29 @@ parameterized by slots rather than variables.
 The collection is saved operations; the skill is the installed capability; the
 isotope id addresses the procedure. The analogy is structural, not an identity:
 a collection is not a skill, and a saved operation is not an isotope.
+See [operation collections](https://www.apollographql.com/docs/graphos/platform/explorer/operation-collections).
+
+**Variants grow into each other; isotopes agree not to.** A GraphOS variant is
+an environment of one graph: its own schema, router, subgraph set, change
+history and metrics. Adding variants, subgraphs and contracts is growth that
+needs planning. An isotope is not a variant of a shared graph; it is an
+independent address with its own slots, and composition is a selection (a
+`le.stalk` collection), not a schema migration.
+
+| GraphOS variant growth | isotope design |
+| --- | --- |
+| variants are environments of one graph; each has its own schema/router/subgraphs/metrics | an isotope is an independent address; no shared schema/router |
+| adding a variant adds a schema, router, subgraph set, history and metrics | adding an isotope adds an address; the others do not change |
+| a graph ref selects the variant | the isotope id + seed selects the store/surface |
+| public/protected variants | the public cut vs private skillz; the isotope page |
+| per-variant checks/metrics | per-isotope SDS/check; the collection is the selection |
+| variant planning to avoid conflicts | the agreement: no isotope claims another's slots or behaviour; the collection owner coordinates |
+
+The agreement is the atom discipline: one atom per distinct behaviour, no
+synonyms, composition by selection. A collection is a predicate with an owner
+and purpose; adding a member does not mutate the others. The isotope still has
+an SDS and a check — it skips the variant-growth planning, not the governance.
+See [variants](https://www.apollographql.com/docs/graphos/platform/graph-management/variants).
 
 Two halves, deliberately kept apart:
 

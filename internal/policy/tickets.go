@@ -417,6 +417,13 @@ func MergeTickets(lists ...[]Ticket) []Ticket {
 // capability; the isotope id addresses the procedure.
 // https://www.apollographql.com/docs/graphos/platform/explorer/operation-collections
 //
+// Variants are environments of one graph; growth needs planning. Isotopes skip
+// that by agreeing to stay out of each other's way: each is an independent
+// address with its own slots, and composition is a selection (a le.stalk
+// collection), not a schema migration. The agreement is the atom discipline:
+// one atom per distinct behaviour, no synonyms.
+// https://www.apollographql.com/docs/graphos/platform/graph-management/variants
+//
 // IsotopesInTickets extracts every isotope an issue names, one row per
 // isotope/ticket pair. The result is sorted for a stable check output.
 func IsotopesInTickets(tickets []Ticket) []TicketIsotope {
