@@ -294,6 +294,15 @@ opt-in and read-only; the API key is read from `QDRANT_API_KEY` (or the variable
 named by `--tickets-api-key-env`) and is never placed in a flag value, URL, or
 error. A non-HTTPS Qdrant URL is refused unless it is loopback.
 
+The id is the address, not the procedure. The intended next layer maps an
+isotope onto a **persisted query** — the id is the hash, `slots:` are the
+variables, and the seed names the store, surface and auth reference. The store
+resolves the id to a pre-registered document; an unknown id is a refusal, not a
+request to improvise. Do **not** enable the "send the full query when the hash is
+unknown" fallback for an agent-facing store: that fallback is the cheap comment
+now and the expensive hole later. See Apollo Kotlin's
+[persisted queries](https://www.apollographql.com/docs/kotlin/advanced/persisted-queries).
+
 Two halves, deliberately kept apart:
 
 | half | source | what it says |

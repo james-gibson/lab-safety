@@ -368,6 +368,24 @@ func MergeTickets(lists ...[]Ticket) []Ticket {
 	return out
 }
 
+// The extracted id is the address of a procedure, not the procedure itself.
+//
+// The intended next layer maps an isotope onto a persisted query
+// (https://www.apollographql.com/docs/kotlin/advanced/persisted-queries):
+//
+//	GraphQL document   -> the canonical isotope procedure
+//	SHA-256 hash       -> the isotope id (base64url of the same hash)
+//	variables          -> slots
+//	operation manifest -> the isotope store / le.stalk collection
+//	hash + variables   -> isotope id + slot bindings
+//	unknown hash       -> PersistedQueryNotFound: refuse, do not improvise
+//
+// The seed supplies the store, surface, and auth reference; presumes: supplies
+// the runtime and permissions envelope. A store must resolve the id to a
+// pre-registered document. Do not enable the APQ fallback that accepts a full
+// query when the hash is unknown: that is the cheap comment now and the
+// expensive hole later. An agent that cannot resolve the id must stop.
+//
 // IsotopesInTickets extracts every isotope an issue names, one row per
 // isotope/ticket pair. The result is sorted for a stable check output.
 func IsotopesInTickets(tickets []Ticket) []TicketIsotope {
