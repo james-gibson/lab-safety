@@ -170,7 +170,8 @@ Feature: Safety Data Sheet — adhd MCP surface
 
     @red
     Scenario: the served surface equals the declared surface
-      # BLOCKED by https://github.com/james-gibson/adhd/issues/24
+      # BLOCKED by https://github.com/james-gibson/adhd/issues/24 (adhd.features.*)
+      # and https://github.com/james-gibson/adhd/issues/39 (adhd.skills.certified)
       # Why this matters: a suite that asserts tools the surface does not serve
       # is a false declaration — the defect an SDS exists to surface.
       When I call "tools/list"

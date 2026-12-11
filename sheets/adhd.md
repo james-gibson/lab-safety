@@ -220,14 +220,20 @@ does not serve:
 | `adhd/features/adhd/certified-features.feature` | `adhd.features.certified` | **absent** |
 | `adhd/features/adhd/certified-features.feature` | `adhd.features.verify` | **absent** |
 | `adhd/features/adhd/certified-features.feature` | `adhd.features.cluster` | **absent** |
+| `adhd/features/adhd/skill-certification.feature` | `adhd.skills.certified` | **absent** |
 
-Tracked as [#24](https://github.com/james-gibson/adhd/issues/24). This is the
-defect an SDS exists to surface: the composition in §3 is derived from
+Tracked as [#24](https://github.com/james-gibson/adhd/issues/24) (the
+`adhd.features.*` family) and
+[#39](https://github.com/james-gibson/adhd/issues/39) (the skill registry). This
+is the defect an SDS exists to surface: the composition in §3 is derived from
 `tools/list`, so every entry above is a **false declaration** in the source suite.
+The whole of `skill-certification.feature` is blocked, not just the tool: ADHD
+keeps no skill registry and does not poll the smoke-alarm's `/membership` for
+rungs, so the file is tagged `@red @blocked-on-adhd` scenario by scenario.
 
 **Findings (not edited here — they belong to the owning tool):**
 
-- **A — declared, absent:** `adhd.features.*` (§16 table).
+- **A — declared, absent:** `adhd.features.*` and `adhd.skills.certified` (§16 table).
 - **B — undeclared enforcement gap:** classes `W`/`E`/`X` are returned to any
   caller regardless of rung; §7/§8 read-models are declared only.
 - **C — auth caveat:** `oauth2` is a bearer token; no refresh/scope (#7).
