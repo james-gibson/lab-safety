@@ -13,6 +13,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -21,6 +22,7 @@ import (
 	"os"
 	"runtime/debug"
 	"strings"
+	"time"
 
 	"github.com/james-gibson/lab-safety/internal/policy"
 )
@@ -84,6 +86,13 @@ Flags:
   --probe=<url>        check: POST tools/list here and compare with --surface
   --surface=<id>       check: the sheet the probed endpoint belongs to
   --gate               check: call enforced skills without a token, then with one
+  --tickets=<path>     check: cached issue JSON/JSONL to scan for isotopes
+  --tickets-qdrant=<url>
+                       check: Qdrant base URL; scroll repo:issues
+  --tickets-collection=<name>
+                       check: Qdrant collection (default "kb-cocoindex")
+  --tickets-api-key-env=<name>
+                       check: env var for the Qdrant key (default "QDRANT_API_KEY")
   --json               check: emit findings as JSON
 `)
 }
@@ -123,10 +132,36 @@ func cmdCheck(args []string) {
 	probeURL := fs.String("probe", "", "live MCP endpoint to compare against --surface")
 	surface := fs.String("surface", "", "the sheet the probed endpoint belongs to")
 	gateProbe := fs.Bool("gate", false, "drive the token gate of every enforced skill")
+	ticketsPath := fs.String("tickets", "", "cached issue JSON/JSONL to scan for isotopes")
+	ticketsQdrant := fs.String("tickets-qdrant", "", "Qdrant base URL; scroll repo:issues")
+	ticketsCollection := fs.String("tickets-collection", "kb-cocoindex", "Qdrant collection for --tickets-qdrant")
+	ticketsKeyEnv := fs.String("tickets-api-key-env", "QDRANT_API_KEY", "env var holding the Qdrant API key")
 	asJSON := fs.Bool("json", false, "emit findings as JSON")
 	_ = fs.Parse(args)
 
 	sheets, pol := load(*sheetsDir, *policyPath)
+
+	var tickets []policy.Ticket
+	if *ticketsPath != "" {
+		got, err := policy.LoadTicketsFile(*ticketsPath)
+		if err != nil {
+			fatal("%v", err)
+		}
+		tickets = policy.MergeTickets(tickets, got)
+	}
+	if *ticketsQdrant != "" {
+		key := os.Getenv(*ticketsKeyEnv)
+		if strings.TrimSpace(key) == "" {
+			fatal("--tickets-qdrant needs %s in the environment", *ticketsKeyEnv)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		got, err := policy.LoadQdrantTickets(ctx, nil, *ticketsQdrant, *ticketsCollection, key, 0)
+		if err != nil {
+			fatal("%v", err)
+		}
+		tickets = policy.MergeTickets(tickets, got)
+	}
 
 	findings, err := policy.Check(policy.Options{
 		Sheets:       sheets,
@@ -134,6 +169,7 @@ func cmdCheck(args []string) {
 		ProbeURL:     *probeURL,
 		ProbeSurface: *surface,
 		GateProbe:    *gateProbe,
+		Tickets:      tickets,
 	})
 	if err != nil {
 		fatal("%v", err)
@@ -164,6 +200,25 @@ func cmdCheck(args []string) {
 			fmt.Printf("  %-5s %-*s  %-22s %s\n", f.Severity, width, f.Code, truncate(f.Subject, 22), f.Detail)
 		}
 		fmt.Printf("\n%d error(s), %d note(s)\n", errors, len(findings)-errors)
+
+		if *ticketsPath != "" || *ticketsQdrant != "" {
+			groups := policy.GroupIsotopes(policy.IsotopesInTickets(tickets))
+			refs := 0
+			for _, g := range groups {
+				refs += len(g.Tickets)
+			}
+			fmt.Printf("\nisotopes in cached tickets: %d isotope(s), %d ticket reference(s)\n", len(groups), refs)
+			for _, g := range groups {
+				fmt.Printf("  %s\n", g.Isotope)
+				for _, t := range g.Tickets {
+					state := ""
+					if t.State != "" {
+						state = " [" + t.State + "]"
+					}
+					fmt.Printf("    %-40s%s %s  %s\n", fmt.Sprintf("%s#%d", t.Repo, t.Number), state, t.Title, t.URL)
+				}
+			}
+		}
 	}
 
 	if errors > 0 {

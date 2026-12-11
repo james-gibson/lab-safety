@@ -1,0 +1,27 @@
+{
+  "result": {
+    "points": [
+      {
+        "payload": {
+          "repo": "issues",
+          "github_repo": "james-gibson/isotope",
+          "issue_number": 46,
+          "issue_url": "https://github.com/james-gibson/isotope/issues/46",
+          "issue_state": "open",
+          "document": "Proposal: the desk-claim isotope — a lease on a connection point\n\nA desk-claim isotope:\n\nisotope\n6fBcXp8gZNhhBwwbQMP0t9F5MuxpzGWMX_l2k5TJd24\nsignature\n33778bc4"
+        }
+      },
+      {
+        "payload": {
+          "repo": "issues",
+          "github_repo": "james-gibson/lezz.go",
+          "issue_number": 96,
+          "issue_url": "https://github.com/james-gibson/lezz.go/issues/96",
+          "issue_state": "open",
+          "document": "Point the docs at le.zz, the adopted site\n\nNo isotope here."
+        }
+      }
+    ],
+    "next_page_offset": null
+  }
+}

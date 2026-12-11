@@ -252,11 +252,171 @@ and so a surface can be checked against its own sheet instead of being trusted t
 ```
 lab-safety manifest [--out=<path>]      # emit x_lab_safety_manifest
 lab-safety check [--json]               # contradictions and declared-not-enforced
+lab-safety check --tickets=<path>       # list isotopes named in cached tickets
+lab-safety check --tickets-qdrant=<url> # read the repo:issues cache
 lab-safety check --probe=<url> --surface=<id>
                                         # compare a live tools/list with its sheet
 lab-safety check --probe=<url> --surface=<id> --gate
                                         # drive the token gate of enforced skills
 ```
+
+### Ticket isotopes
+
+A planning agent should see an isotope a ticket already names before it creates
+another. `check` reads a **cache**, not GitHub:
+
+```sh
+# a local export: Qdrant scroll, github-activity.json, a ticket array, or JSONL
+lab-safety check --tickets ~/.local/share/kb-lab/issues.jsonl
+
+# the live repo:issues cache; the key comes from the environment
+QDRANT_API_KEY=... lab-safety check \
+  --tickets-qdrant "$QDRANT_URL" --tickets-collection kb-cocoindex
+```
+
+The human output groups by isotope and names each ticket:
+
+```
+isotopes in cached tickets: 1 isotope(s), 1 ticket reference(s)
+  6fBcXp8gZNhhBwwbQMP0t9F5MuxpzGWMX_l2k5TJd24
+    james-gibson/isotope#46  [open] Proposal: the desk-claim isotope — a lease on a connection point  https://github.com/james-gibson/isotope/issues/46
+```
+
+The `--json` output carries the same rows as `ISOTOPE-IN-TICKET` findings. Three
+forms are read: an explicit `web+isotope:<id>` URL, an atom token such as
+`iso-run-verify-v1:d75a681f31e049bb`, and a bare 43-character id only when the
+word "isotope" is nearby. A bare token with no such context is ignored; the
+alphabet is broad enough to match an unrelated hash.
+
+The Qdrant index stores an issue in chunks. The reader unions a ticket's chunks
+before scanning, so an isotope in a later chunk is not lost. The Qdrant path is
+opt-in and read-only; the API key is read from `QDRANT_API_KEY` (or the variable
+named by `--tickets-api-key-env`) and is never placed in a flag value, URL, or
+error. A non-HTTPS Qdrant URL is refused unless it is loopback.
+
+The id is the address, not the procedure. The intended next layer maps an
+isotope onto a **persisted query** — the id is the hash, `slots:` are the
+variables, and the seed names the store, surface and auth reference. The store
+resolves the id to a pre-registered document; an unknown id is a refusal, not a
+request to improvise. Do **not** enable the "send the full query when the hash is
+unknown" fallback for an agent-facing store: that fallback is the cheap comment
+now and the expensive hole later. See Apollo Kotlin's
+[persisted queries](https://www.apollographql.com/docs/kotlin/advanced/persisted-queries).
+
+**Provenance.** The “Differences from automatic persisted queries” section of
+Apollo's page matches the operator's deployment experience with GraphQL in a
+former role about five years ago. No authorship or precedence is claimed;
+Apollo's docs are the source. The lab's claim is narrower: the isotope model is
+build-time and allowlisted, so it should not repeat those mistakes.
+
+| APQ gotcha | isotope design |
+| --- | --- |
+| operations register at runtime; the cache accepts what it receives | the isotope store is a build-time manifest; no runtime registration |
+| APQ is not a safelist | an unknown isotope is refused; the store is the allowlist |
+| APQ must be off before safelisting | there is no APQ fallback; an unknown id is not an invitation to send the query |
+| the cache is populated by the first client to send an operation | the manifest is generated from the isotope store, not observed traffic |
+
+**Address, not plan.** A query plan is an address over subgraphs and entity
+keys; it is not the query document. It changes when the supergraph changes
+(subgraph composition, entity keys, routing URL, router version). The persisted
+query id is the document hash, not the plan. An isotope id is an address of a
+procedure; its plan is a projection over the isotope store, the seed and the
+store's schema, and can drift when those change. The address is stable; the plan
+is versioned. The analogy is structural, not an identity — keep the two apart.
+See [manage subgraphs](https://www.apollographql.com/docs/graphos/platform/graph-management/manage-subgraphs).
+
+**The sheet is the management record.** An SDS sheet is not the isotope's
+procedure; it is the organization's record for it — the same shape as a GraphOS
+schema proposal configuration:
+
+| GraphOS proposal configuration | SDS sheet / isotope |
+| --- | --- |
+| permissions: who may create or edit | `owner repo`, the sheet's ownership, lab-safety's policy roles |
+| default reviewers | lab-safety review plus the canonical Gherkin validation |
+| required approvals | §15's validation/enforcement; a tier above 0 needs an enrolled isotope (a witness) |
+| reapprovals after revisions | a changed step changes the isotope id; the manifest and check must be regenerated |
+| description template | the 16-section SDS and the canonical `.feature` |
+| schema checks → Proposals task | `lab-safety check` and `validate_spec.py`; an unapproved change is a finding |
+| notifications | the alarm, fire-marshall and announce paths |
+| proposal status (draft → open → approved → implemented) | sheet draft → review → validated manifest → published |
+
+The sheet governs who may change the isotope and how it is published; the
+isotope id is the address, and the store/manifest is the published artifact.
+The analogy is structural, not an identity: a proposal configuration is not the
+schema, and a sheet is not the procedure. See [proposal
+configuration](https://www.apollographql.com/docs/graphos/platform/schema-management/proposals/configure).
+
+**Dynamic skills are the runtime collection.** A dynamic skill — a nested
+isotope, or the `pennies` harness — is the runtime analogue of an operation
+collection: a named, owned, shared-or-personal set of reusable capabilities,
+parameterized by slots rather than variables.
+
+| Operation collection | dynamic skill / nested isotope |
+| --- | --- |
+| saved, reusable operations | nested isotopes / `pennies` capabilities |
+| personal vs shared | private skillz vs the public cut; a shared variant |
+| name, description, owner | skill manifest, `le.stalk` collection, SDS owner |
+| variables | slots |
+| add/reorder operations | compose/order isotopes |
+| clone/duplicate | fork or wrapper; the copy is not the original |
+| share link | `web+isotope:` URL / QR with bound slots |
+| public collection | public isotope page / public skill |
+| sandbox collection | local/offline skill |
+| onboarding | skill description, isotope page, SDS |
+
+The collection is saved operations; the skill is the installed capability; the
+isotope id addresses the procedure. The analogy is structural, not an identity:
+a collection is not a skill, and a saved operation is not an isotope.
+See [operation collections](https://www.apollographql.com/docs/graphos/platform/explorer/operation-collections).
+
+**Variants grow into each other; isotopes agree not to.** A GraphOS variant is
+an environment of one graph: its own schema, router, subgraph set, change
+history and metrics. Adding variants, subgraphs and contracts is growth that
+needs planning. An isotope is not a variant of a shared graph; it is an
+independent address with its own slots, and composition is a selection (a
+`le.stalk` collection), not a schema migration.
+
+| GraphOS variant growth | isotope design |
+| --- | --- |
+| variants are environments of one graph; each has its own schema/router/subgraphs/metrics | an isotope is an independent address; no shared schema/router |
+| adding a variant adds a schema, router, subgraph set, history and metrics | adding an isotope adds an address; the others do not change |
+| a graph ref selects the variant | the isotope id + seed selects the store/surface |
+| public/protected variants | the public cut vs private skillz; the isotope page |
+| per-variant checks/metrics | per-isotope SDS/check; the collection is the selection |
+| variant planning to avoid conflicts | the agreement: no isotope claims another's slots or behaviour; the collection owner coordinates |
+
+The agreement is the atom discipline: one atom per distinct behaviour, no
+synonyms, composition by selection. A collection is a predicate with an owner
+and purpose; adding a member does not mutate the others. The isotope still has
+an SDS and a check — it skips the variant-growth planning, not the governance.
+See [variants](https://www.apollographql.com/docs/graphos/platform/graph-management/variants).
+
+**The chain reaches product planning and accounting.** The same structure runs
+end to end: the collection/sheet decides what exists, the persisted query decides
+what is allowed, the address/plan decides how it resolves, and the traffic meter
+records what it cost.
+
+| layer | GraphQL | isotope / lab |
+| --- | --- | --- |
+| product/feature planning | which operations, variants and clients exist; who approves | `le.stalk` collection owner/purpose; SDS sheet; `policy/skills.yaml` |
+| allowlist | persisted query / operation collection | isotope store/manifest; the collection |
+| address | query plan / graph ref | isotope id + seed |
+| runtime | router traffic | task runner / MCP surface |
+| cost | per-operation/variant/client metrics | `usage.opencode.allowance`, `/v1/usage` meters |
+| accounting | variant metrics / usage | `forecast.json`, `usage.limit` alarm, `le-ss-spend` |
+
+The price is not one number: `pennies` prices a credential, not a request; the
+OpenCode plan meters the allowance, and the decision request is charged to the
+same allowance it is forecasting. The accounting distinguishes the credential,
+the traffic, and the per-decision record. The analogy is structural, not an
+identity: the point is that a planning decision has a measured cost, not that
+GraphQL and isotopes are the same object.
+
+A penny is the price of **one self-audited task**, not a request meter. Rate
+limits fall out of the penny supply: an issuer that mints N pennies in a window
+can authorize at most N tasks in that window, so there is no separate rate-limit
+counter to drift from the ledger. The supply is the rate limit; the ledger is
+the record.
 
 Two halves, deliberately kept apart:
 
