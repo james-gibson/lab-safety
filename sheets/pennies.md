@@ -50,6 +50,43 @@ Static inventory:
 Optional, only with `--register-undeclared`: `pennies.bonus` (`R`) — a tool no
 sheet declares, so `check --probe` has something to catch.
 
+**Declared negotiation metadata — not served.** The barista's OIDC face is
+declared here, because a sheet is where a surface says what it will expose. The
+issuer itself does not exist yet (lab-safety#32), so read every field below as
+`declared`, not enforced.
+
+| discovery field | value here | status |
+| --- | --- | --- |
+| `/.well-known/openid-configuration` | the document an agent walks before it registers | declared |
+| `issuer` | `https://issuer.example` (reserved; `policy/skills.yaml`) | declared |
+| `authorization_endpoint`, `token_endpoint` | rotate with the rotation id — the "vanishing IDs" | declared |
+| `registration_endpoint` | `…/api/v1/gate/{{token_id}}/register` | declared |
+| `scopes_supported` | `isotope:th_sig`, `anchor:l_anc`, `path:p_rot` — the priced skills, not `openid`/`profile` | declared |
+| `grant_types_supported` | `authorization_code`, `urn:ietf:params:oauth:grant-type:token-exchange` | declared |
+| `claims_supported` | `sub`, `th_sig`, `l_anc`, `p_rot` | declared |
+| temporal cloak | the manifest's `timing` (250 ms ± 50) | declared; not server-verifiable |
+
+Registration metadata an agent would present (RFC 7591), and what each field
+means at this surface:
+
+| client field | meaning here |
+| --- | --- |
+| `client_uri` | the agent's heartbeat address — where it is reachable after registration |
+| `jwks_uri` | its self-certified keys |
+| `contacts` | the resolution paths (webhooks) to call when it goes offline |
+
+The three claims, and what each proves:
+
+| claim | proves |
+| --- | --- |
+| `th_sig` | the recursive validation that granted this path — the thinking signature |
+| `l_anc` | the credit balance this session's registration holds (one cent per credit) |
+| `p_rot` | the tick at which the current vanishing ID expires and re-negotiation is due |
+
+A discovery document that omits the temporal cloak is **flagged, not trusted**
+("stranger"). That is a client-side judgement — a beat is not a server-side
+control — and it is why the manifest publishes `timing` as declared.
+
 ## §4 First-aid measures
 
 | symptom | code | meaning | recovery |
@@ -139,3 +176,16 @@ invariants in `internal/policy` have a peer that can pass them and a peer that
 can fail them (`--enforce=false`, `--register-undeclared`). The prototype's
 temporal cloak is not implemented here either — see the manifest's `timing`
 note: a beat is not a server-side check.
+
+**Declared, absent: the issuer.** The negotiation metadata in §3 is the
+barista's OIDC face, and there is no live issuer to serve it (#32). It is
+recorded here so the four documentation targets named by
+[lab-safety#2](https://github.com/james-gibson/lab-safety/issues/2) have one
+home instead of four future specs: discovery (`scopes_supported`,
+`claims_supported`), the token claims (`th_sig`, `l_anc`, `p_rot`),
+registration (RFC 7591 client metadata), and the timing check. Three of the
+four already exist as priced skills in `policy/skills.yaml`; registration and
+discovery do not exist as code, and this sheet does not claim otherwise.
+
+**Revision.** No revision line: the sheet was extended without changing a
+served tool, so the §3 inventory and the manifest are unchanged.
